@@ -1,0 +1,35 @@
+name: Bug Report
+description: Report a crash, unexpected behavior, or incorrect CLI output in File-warden.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting a bug! Please share the details below so we can reproduce it cleanly.
+  - type: input
+    id: version
+    attributes:
+      label: File-warden Version & Python Version
+      placeholder: "file-warden 0.1.0 / Python 3.12.4 / Windows 11"
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command Executed
+      description: Paste the exact command you ran (with --verbose if applicable).
+      placeholder: "file-warden dupes ./downloads --dry-run --verbose"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs Actual Behavior
+      description: What did you expect to happen, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Terminal Output
+      render: text

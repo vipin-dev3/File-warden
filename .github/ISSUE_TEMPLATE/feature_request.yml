@@ -1,0 +1,27 @@
+name: Feature Request
+description: Propose a new CLI option, organize strategy, or quality-of-life improvement.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement
+      description: What developer workflow or filesystem problem are you trying to solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed CLI / Config Design
+      description: Share example CLI flags or config.toml snippets if you have them in mind.
+      placeholder: "file-warden scan ./downloads --format json"
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety & Compatibility Checklist
+      options:
+        - label: Supports --dry-run if it modifies files
+        - label: Works cross-platform via pathlib
