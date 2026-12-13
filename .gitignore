@@ -1,0 +1,35 @@
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# Environment overrides
+.env
+.env.local
+
+# Build & packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Test & coverage
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Type checking & linting
+.mypy_cache/
+.ruff_cache/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
