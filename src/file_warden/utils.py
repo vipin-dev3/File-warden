@@ -6,7 +6,7 @@ import logging
 import re
 from pathlib import Path
 
-from file_warden.errors import InvalidTargetError, PathNotFoundError
+from file_warden.errors import InvalidTargetError, PathNotFoundError, PermissionDeniedError
 
 LOGGER_NAME = "file_warden"
 
@@ -81,17 +81,27 @@ def parse_size(raw: str) -> int:
 def validate_directory(path: Path) -> Path:
     """Resolve and validate that ``path`` exists and is a directory."""
     resolved = path.expanduser()
-    if not resolved.exists():
+    try:
+        exists = resolved.exists()
+        is_dir = resolved.is_dir() if exists else False
+        resolved_dir = resolved.resolve() if exists and is_dir else resolved
+    except PermissionError as exc:
+        raise PermissionDeniedError(
+            f"Permission denied accessing directory: {path}",
+            hint="Check directory permissions or run with appropriate access.",
+        ) from exc
+
+    if not exists:
         raise PathNotFoundError(
             f"Directory does not exist: {path}",
             hint="Check the path spelling or create the directory first.",
         )
-    if not resolved.is_dir():
+    if not is_dir:
         raise InvalidTargetError(
             f"Target path is not a directory: {path}",
             hint="Pass a directory path rather than a regular file.",
         )
-    return resolved.resolve()
+    return resolved_dir
 
 
 def unique_destination(dest: Path) -> Path:

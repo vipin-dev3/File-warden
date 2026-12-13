@@ -78,6 +78,13 @@ def test_scanner_mocked_symlink_loop_and_entry_errors(tmp_path: Path) -> None:
 
 def test_scanner_root_stat_permission_error(tmp_path: Path) -> None:
     with (
+        patch.object(Path, "exists", side_effect=PermissionError("nope")),
+        pytest.raises(PermissionDeniedError),
+    ):
+        scan_directory(tmp_path)
+
+    with (
+        patch("file_warden.core.scanner.validate_directory", return_value=tmp_path),
         patch("file_warden.core.scanner.os.stat", side_effect=PermissionError("nope")),
         pytest.raises(PermissionDeniedError),
     ):
