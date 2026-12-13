@@ -1,9 +1,14 @@
 # Pinned direct runtime and development dependencies for reproducible CI/local setups.
-# Installed via: pip install -r requirements-dev.txt -e .
+# Supports Python 3.10 through 3.14+. Install via: pip install -r requirements-dev.txt -e .
+coverage==7.16.2; python_version < "3.11"
+coverage==7.18.0; python_version >= "3.11"
 mypy==2.4.1
-pre-commit==4.7.0
+pre-commit==4.6.2; python_version < "3.11"
+pre-commit==4.7.0; python_version >= "3.11"
 pytest==9.2.0
 pytest-cov==7.1.0
 rich==15.0.0
 ruff==0.17.7
-typer==0.29.3
+tomli==2.5.0; python_version < "3.11"
+typer==0.29.1; python_version < "3.11"
+typer==0.29.3; python_version >= "3.11"
