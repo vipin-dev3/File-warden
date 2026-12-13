@@ -1,7 +1,7 @@
 # File-warden
 
 [![CI](https://github.com/vipin-dev3/File-warden/actions/workflows/ci.yml/badge.svg)](https://github.com/vipin-dev3/File-warden/actions/workflows/ci.yml)
-[![Coverage](https://img.shields.io/badge/coverage-94%25-brightgreen.svg)](https://github.com/vipin-dev3/File-warden/actions/workflows/ci.yml)
+[![Version](https://img.shields.io/github/v/tag/vipin-dev3/File-warden?label=version)](https://github.com/vipin-dev3/File-warden/tags)
 [![Python 3.10–3.13](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue.svg)](https://www.python.org/downloads/)
 [![Typed: mypy strict](https://img.shields.io/badge/mypy-strict-blue.svg)](https://mypy-lang.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
@@ -72,7 +72,7 @@ Hashing every file in a directory tree with full SHA-256 is I/O-bound and wastes
 ### Quick Start (< 60 Seconds)
 
 ```bash
-pipx install file-warden
+pipx install git+https://github.com/vipin-dev3/File-warden.git
 file-warden --version
 file-warden scan ./downloads
 file-warden dupes ./downloads --move-to ./downloads/_dupes --dry-run
@@ -84,13 +84,17 @@ file-warden organize ./downloads --by type --dry-run
 #### Using `pipx` (recommended for global CLI usage)
 
 ```bash
+# Directly from GitHub (works immediately)
+pipx install git+https://github.com/vipin-dev3/File-warden.git
+
+# From PyPI (once published)
 pipx install file-warden
 ```
 
 #### Using `pip`
 
 ```bash
-pip install file-warden
+pip install git+https://github.com/vipin-dev3/File-warden.git
 ```
 
 #### From Source (Development)
@@ -120,7 +124,7 @@ docker build -t file-warden:latest .
 # Read-only scan
 docker run --rm -v "${PWD}/downloads:/data:ro" file-warden:latest scan /data --top 5
 
-# Preview organizing (read-write mount when ready to apply without --dry-run)
+# Preview organizing (use read-write mount when running without --dry-run)
 docker run --rm -v "${PWD}/downloads:/data" file-warden:latest organize /data --by type --dry-run
 ```
 
@@ -140,31 +144,33 @@ docker run --rm -v "${PWD}/downloads:/data" file-warden:latest organize /data --
 
 ---
 
-### Sample Usage & Real Command Output
+### Sample Usage & Verbatim Command Output
+
+All outputs below and all screenshots in [docs/assets/](docs/assets/) are captured directly by [docs/generate_assets.py](docs/generate_assets.py).
 
 #### `scan`
 
 ```text
 $ file-warden scan ./downloads --top 5
-┌────────────────────────────────── Scan Summary ──────────────────────────────────┐
-│ Directory:    /demo/downloads                                                    │
-│ Files:        6                                                                  │
-│ Directories:  1                                                                  │
-│ Total Size:   22.08 KiB                                                          │
-│ Symlinks:     0                                                                  │
-│ Elapsed:      0.004s                                                             │
-└──────────────────────────────────────────────────────────────────────────────────┘
-           Top 5 Largest Files
-┌───┬──────────┬───────────────────────┐
-│ # │     Size │ Path                  │
-├───┼──────────┼───────────────────────┤
-│ 1 │ 8.01 KiB │ sub/report_q4_copy.pdf│
-│ 2 │ 8.01 KiB │ report_q4.pdf         │
-│ 3 │ 4.01 KiB │ diagram.png           │
-│ 4 │ 2.00 KiB │ archive.zip           │
-│ 5 │     28 B │ app.py                │
-└───┴──────────┴───────────────────────┘
- Breakdown by Extension (Top 10)
+┌───────────────────────────────── Scan Summary ──────────────────────────────────┐
+│ Directory:    C:\Users\avata\AppData\Local\Temp\file-warden-demo-fh_ddll0\down… │
+│ Files:        6                                                                 │
+│ Directories:  1                                                                 │
+│ Total Size:   22.08 KiB                                                         │
+│ Symlinks:     0                                                                 │
+│ Elapsed:      0.004s                                                            │
+└─────────────────────────────────────────────────────────────────────────────────┘
+           Top 5 Largest Files           
+┌───┬──────────┬────────────────────────┐
+│ # │     Size │ Path                   │
+├───┼──────────┼────────────────────────┤
+│ 1 │ 8.01 KiB │ sub\report_q4_copy.pdf │
+│ 2 │ 8.01 KiB │ report_q4.pdf          │
+│ 3 │ 4.01 KiB │ diagram.png            │
+│ 4 │ 2.00 KiB │ archive.zip            │
+│ 5 │     28 B │ app.py                 │
+└───┴──────────┴────────────────────────┘
+ Breakdown by Extension (Top 10)  
 ┌───────────┬───────┬────────────┐
 │ Extension │ Files │ Total Size │
 ├───────────┼───────┼────────────┤
@@ -182,28 +188,28 @@ $ file-warden scan ./downloads --top 5
 
 ```text
 $ file-warden dupes ./downloads --move-to ./downloads/_dupes --dry-run
-┌───────────────────────────────── Duplicate Scan ─────────────────────────────────┐
-│ Directory:                /demo/downloads                                        │
-│ Files Scanned:            6 (>= 1 B)                                             │
-│ Size Candidates:          2                                                      │
-│ Partial-Hash Candidates:  2                                                      │
-│ Duplicate Groups:         1                                                      │
-│ Redundant Files:          1                                                      │
-│ Reclaimable Space:        8.01 KiB                                               │
-│ Elapsed:                  0.007s                                                 │
-└──────────────────────────────────────────────────────────────────────────────────┘
-                      Duplicate Groups
+┌──────────────────────────────── Duplicate Scan ─────────────────────────────────┐
+│ Directory:                C:\Users\avata\AppData\Local\Temp\file-warden-demo-f… │
+│ Files Scanned:            6 (>= 1 B)                                            │
+│ Size Candidates:          2                                                     │
+│ Partial-Hash Candidates:  2                                                     │
+│ Duplicate Groups:         1                                                     │
+│ Redundant Files:          1                                                     │
+│ Reclaimable Space:        8.01 KiB                                              │
+│ Elapsed:                  0.014s                                                │
+└─────────────────────────────────────────────────────────────────────────────────┘
+                      Duplicate Groups                      
 ┌───────┬──────────┬──────────────┬────────────────────────┐
 │ Group │     Size │ SHA-256      │ Files                  │
 ├───────┼──────────┼──────────────┼────────────────────────┤
 │     1 │ 8.01 KiB │ a8732eb262f4 │ report_q4.pdf          │
-│       │          │              │ sub/report_q4_copy.pdf │
+│       │          │              │ sub\report_q4_copy.pdf │
 └───────┴──────────┴──────────────┴────────────────────────┘
-                          Duplicate Cleanup (Dry Run)
+                          Duplicate Cleanup (Dry Run)                           
 ┌────────┬──────────┬────────────────────────┬─────────────────────────────────┐
 │ Action │     Size │ Target                 │ Kept / Destination              │
 ├────────┼──────────┼────────────────────────┼─────────────────────────────────┤
-│ MOVE   │ 8.01 KiB │ sub/report_q4_copy.pdf │ dest: _dupes/report_q4_copy.pdf │
+│ MOVE   │ 8.01 KiB │ sub\report_q4_copy.pdf │ dest: _dupes\report_q4_copy.pdf │
 │        │          │                        │ kept: report_q4.pdf             │
 └────────┴──────────┴────────────────────────┴─────────────────────────────────┘
 Would reclaim 8.01 KiB across 1 file(s).
@@ -215,32 +221,44 @@ Would reclaim 8.01 KiB across 1 file(s).
 
 ```text
 $ file-warden organize ./downloads --by type --dry-run
-              Organize Preview (Dry Run)
+              Organize Preview (Dry Run)               
 ┌───────────┬───────────────┬─────────────────────────┐
 │ Category  │ Source        │ Destination             │
 ├───────────┼───────────────┼─────────────────────────┤
-│ Code      │ app.py        │ Code/app.py             │
-│ Archives  │ archive.zip   │ Archives/archive.zip    │
-│ Images    │ diagram.png   │ Images/diagram.png      │
-│ Documents │ notes.txt     │ Documents/notes.txt     │
-│ Documents │ report_q4.pdf │ Documents/report_q4.pdf │
+│ Code      │ app.py        │ Code\app.py             │
+│ Archives  │ archive.zip   │ Archives\archive.zip    │
+│ Images    │ diagram.png   │ Images\diagram.png      │
+│ Documents │ notes.txt     │ Documents\notes.txt     │
+│ Documents │ report_q4.pdf │ Documents\report_q4.pdf │
 └───────────┴───────────────┴─────────────────────────┘
 Planned 5 file(s).
 
 $ file-warden organize ./downloads --by type --yes
+                   Organized (type)                    
+┌───────────┬───────────────┬─────────────────────────┐
+│ Category  │ Source        │ Destination             │
+├───────────┼───────────────┼─────────────────────────┤
+│ Code      │ app.py        │ Code\app.py             │
+│ Archives  │ archive.zip   │ Archives\archive.zip    │
+│ Images    │ diagram.png   │ Images\diagram.png      │
+│ Documents │ notes.txt     │ Documents\notes.txt     │
+│ Documents │ report_q4.pdf │ Documents\report_q4.pdf │
+└───────────┴───────────────┴─────────────────────────┘
 Moved 5 file(s).
-Undo log saved to /demo/downloads/.file-warden-undo.json
+Undo log saved to 
+C:\Users\avata\AppData\Local\Temp\file-warden-demo-fh_ddll0\downloads\.file-warden-
+undo.json
 
 $ file-warden organize ./downloads --undo --yes
-               Undo Complete
+               Undo Complete               
 ┌─────────────────────────┬───────────────┐
 │ Moved Back From         │ Restored To   │
 ├─────────────────────────┼───────────────┤
-│ Documents/report_q4.pdf │ report_q4.pdf │
-│ Documents/notes.txt     │ notes.txt     │
-│ Images/diagram.png      │ diagram.png   │
-│ Archives/archive.zip    │ archive.zip   │
-│ Code/app.py             │ app.py        │
+│ Documents\report_q4.pdf │ report_q4.pdf │
+│ Documents\notes.txt     │ notes.txt     │
+│ Images\diagram.png      │ diagram.png   │
+│ Archives\archive.zip    │ archive.zip   │
+│ Code\app.py             │ app.py        │
 └─────────────────────────┴───────────────┘
 Restored 5 file(s); removed 4 empty folder(s).
 ```
@@ -251,27 +269,36 @@ Restored 5 file(s); removed 4 empty folder(s).
 
 ```text
 $ file-warden --config ./file-warden.toml config init
-Created configuration file: /demo/file-warden.toml
+Created configuration file: 
+C:\Users\avata\AppData\Local\Temp\file-warden-demo-fh_ddll0\file-warden.toml
 
 $ file-warden --config ./file-warden.toml config show
-Config Source: /demo/file-warden.toml
-                              Effective Configuration
+Config Source: 
+C:\Users\avata\AppData\Local\Temp\file-warden-demo-fh_ddll0\file-warden.toml
+                              Effective Configuration                              
 ┌─────────────────────────┬───────────────────────────────────────────────────────┐
 │ Section / Key           │ Value                                                 │
 ├─────────────────────────┼───────────────────────────────────────────────────────┤
 │ scan.top_n              │ 10                                                    │
 │ scan.include_hidden     │ False                                                 │
+│ scan.follow_symlinks    │ False                                                 │
+│ scan.ignore_patterns    │ ['.git', '.hg', '.svn', '__pycache__',                │
+│                         │ 'node_modules', '.venv', '.file-warden-undo.json']    │
 │ dupes.min_size          │ 1                                                     │
 │ dupes.keep              │ 'oldest'                                              │
+│ dupes.include_hidden    │ False                                                 │
 │ organize.default_by     │ 'type'                                                │
+│ organize.recursive      │ False                                                 │
+│ organize.include_hidden │ False                                                 │
+│ organize.type_rules     │ {'Documents': ['.pdf', '.doc', '.docx', '.txt', ...]} │
 │ organize.custom_rules   │ []                                                    │
 └─────────────────────────┴───────────────────────────────────────────────────────┘
 
 $ file-warden scan ./missing_folder
-┌────────────────────── file-warden error ──────────────────────┐
-│ Directory does not exist: missing_folder                      │
-│ Hint: Check the path spelling or create the directory first.  │
-└───────────────────────────────────────────────────────────────┘
+┌───────────────────── file-warden error ──────────────────────┐
+│ Directory does not exist: missing_folder                     │
+│ Hint: Check the path spelling or create the directory first. │
+└──────────────────────────────────────────────────────────────┘
 ```
 
 ---
@@ -323,8 +350,19 @@ patterns = ["*.log.*"]
 | **pytest + pytest-cov** | Test suite | Concise `tmp_path` filesystem fixtures, parameterized validation tests, and branch coverage enforcement (`>= 85%`) |
 | **ruff** | Linter & formatter | Fast unified replacement for flake8/isort/black targeting Python 3.10+ |
 | **mypy (`--strict`)** | Static type checker | Catches subtle type bugs early across `src/` and `tests/` |
+| **pip-audit** (CI) | Security audit | Scans Python dependencies for known vulnerabilities on every push and PR |
 
 Runtime bounds are defined in [pyproject.toml](pyproject.toml) and exact pinned dev dependencies are recorded in [requirements-dev.txt](requirements-dev.txt).
+
+### Tests & Coverage
+
+Run the full test suite and branch coverage report locally:
+
+```bash
+pytest --cov=file_warden --cov-report=term-missing
+```
+
+All 66 tests pass locally and in CI across Linux, macOS, and Windows with **94%+ branch coverage** (enforced at `fail_under = 85` in [pyproject.toml](pyproject.toml)).
 
 ---
 
@@ -333,10 +371,15 @@ Runtime bounds are defined in [pyproject.toml](pyproject.toml) and exact pinned 
 ```text
 File-warden/
 ├── .github/
+│   ├── dependabot.yml           # Automated weekly updates for pip, Actions, and Docker
 │   ├── ISSUE_TEMPLATE/          # Bug report and feature request YAML forms
 │   ├── pull_request_template.md # PR quality checklist
-│   └── workflows/ci.yml         # Python 3.10–3.13 lint/type/test + Docker build job
-├── docs/assets/                 # Terminal screenshots and demo.gif
+│   └── workflows/
+│       ├── ci.yml               # Linux/macOS/Windows tests, lint, mypy, pip-audit, Docker
+│       └── release.yml          # Tag-triggered build, GitHub Release, and PyPI publish
+├── docs/
+│   ├── assets/                  # Terminal screenshots and demo.gif
+│   └── generate_assets.py       # Reproducible script to rebuild docs/assets/
 ├── src/file_warden/
 │   ├── __init__.py              # Package version metadata
 │   ├── __main__.py              # Enables `python -m file_warden`
@@ -363,7 +406,7 @@ File-warden/
 ├── Makefile                     # Common dev/test/lint/build targets
 ├── pyproject.toml               # PEP 621 metadata, scripts, ruff/mypy/pytest config
 ├── README.md
-└── requirements-dev.txt         # Pinned development dependencies
+└── requirements-dev.txt         # Pinned development dependencies (Python 3.10–3.14)
 ```
 
 ---
@@ -379,6 +422,6 @@ File-warden/
 
 ## Contributing, Security & License
 
-- **Contributing**: See [CONTRIBUTING.md](CONTRIBUTING.md) for local setup and quality checks.
+- **Contributing**: See [CONTRIBUTING.md](CONTRIBUTING.md) for local setup, quality checks, and regenerating demo visuals.
 - **Security**: Report vulnerabilities privately per [SECURITY.md](SECURITY.md).
 - **License**: Released under the [MIT License](LICENSE).
