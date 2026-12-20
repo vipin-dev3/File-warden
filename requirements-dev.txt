@@ -2,7 +2,7 @@
 # Supports Python 3.10 through 3.14+. Install via: pip install -r requirements-dev.txt -e .
 coverage==7.16.2; python_version < "3.11"
 coverage==7.18.0; python_version >= "3.11"
-mypy==2.4.1
+mypy==2.5.0
 pre-commit==4.6.2; python_version < "3.11"
 pre-commit==4.7.0; python_version >= "3.11"
 pytest==9.2.0
