@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>File-warden — Effortless Filesystem Hygiene</title>
+  <meta
+    name="description"
+    content="Safety-first Python CLI to scan directories, deduplicate files via 3-stage SHA-256 hashing, and organize folders with undo support."
+  />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d1d1f'/%3E%3Cpath d='M32 14L48 21V33C48 42.5 41.1 50.6 32 53C22.9 50.6 16 42.5 16 33V21L32 14Z' fill='none' stroke='%230071e3' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M25 32.5L30 37.5L40 27.5' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" id="top">
+    <div class="container nav-inner">
+      <a class="brand" href="#top" aria-label="File-warden home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2.5L20 6V12C20 17.2 16.5 21.5 12 22.8C7.5 21.5 4 17.2 4 12V6L12 2.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" />
+            <path d="M8.5 12.2L11 14.7L15.8 9.8" stroke="#0071E3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span class="brand-name">File-warden</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#features">Features</a>
+        <a href="#pipeline">Pipeline</a>
+        <a href="#commands">Commands</a>
+        <a href="#quickstart">Install</a>
+        <a href="#config">Config</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button
+          type="button"
+          class="icon-btn theme-toggle"
+          id="theme-toggle"
+          aria-label="Switch to dark theme"
+          title="Toggle appearance"
+        >
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="1.8" />
+            <path d="M12 2.5V5M12 19V21.5M2.5 12H5M19 12H21.5M5.3 5.3L7.1 7.1M16.9 16.9L18.7 18.7M18.7 5.3L16.9 7.1M7.1 16.9L5.3 18.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M20.4 14.7A8.5 8.5 0 0 1 9.3 3.6a8.5 8.5 0 1 0 11.1 11.1Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+          </svg>
+        </button>
+
+        <a
+          class="nav-github"
+          href="https://github.com/vipin-dev3/File-warden"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          GitHub
+        </a>
+
+        <button
+          type="button"
+          class="icon-btn mobile-menu-btn"
+          id="mobile-menu-btn"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+          aria-label="Open navigation menu"
+        >
+          <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 7H20M4 12H20M4 17H20" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+          </svg>
+          <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-drawer" id="mobile-drawer" hidden>
+      <nav class="container mobile-drawer-nav" aria-label="Mobile navigation">
+        <a href="#features">Features</a>
+        <a href="#pipeline">Pipeline</a>
+        <a href="#commands">Commands</a>
+        <a href="#quickstart">Install</a>
+        <a href="#config">Config</a>
+        <a href="https://github.com/vipin-dev3/File-warden" target="_blank" rel="noopener noreferrer">
+          View on GitHub &rarr;
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-content">
+        <div class="eyebrow-pill">
+          <span class="dot" aria-hidden="true"></span>
+          <span>v0.1.1 &middot; Python 3.10&ndash;3.13 &middot; MIT License</span>
+        </div>
+
+        <h1 class="hero-title">
+          Your filesystem,<br />
+          effortlessly in order.
+        </h1>
+
+        <p class="hero-subtitle">
+          <strong>File-warden</strong> is a safety-first Python CLI that scans directories, eliminates
+          duplicate files with a 3-stage SHA-256 pipeline, and sorts messy folders with
+          dry-run previews and one-command undo.
+        </p>
+
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#quickstart">Get Started</a>
+          <a
+            class="btn btn-secondary"
+            href="https://github.com/vipin-dev3/File-warden"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            View on GitHub
+          </a>
+        </div>
+
+        <div class="install-pill" role="region" aria-label="Quick install command">
+          <code id="hero-install-cmd">pipx install git+https://github.com/vipin-dev3/File-warden.git</code>
+          <button
+            type="button"
+            class="copy-btn"
+            data-copy-target="hero-install-cmd"
+            aria-label="Copy install command"
+          >
+            Copy
+          </button>
+        </div>
+
+        <figure class="hero-stage reveal">
+          <div class="window-chrome" aria-hidden="true">
+            <span class="traffic-light tl-red"></span>
+            <span class="traffic-light tl-yellow"></span>
+            <span class="traffic-light tl-green"></span>
+            <span class="window-title">file-warden &mdash; Interactive Walkthrough</span>
+          </div>
+          <img
+            src="assets/demo.gif"
+            alt="Animated terminal demo showing file-warden scan, dupes, organize, and undo"
+            width="860"
+            height="665"
+            loading="eager"
+          />
+        </figure>
+      </div>
+    </section>
+
+    <!-- Bento Features -->
+    <section class="section section-alt" id="features">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-eyebrow">Built for Reliability</p>
+          <h2 class="section-title">Three essentials. Zero guesswork.</h2>
+          <p class="section-desc">
+            Every operation separates UI-agnostic core logic from Rich terminal presentation,
+            guarding against symlink loops, permission errors, and accidental overwrites.
+          </p>
+        </div>
+
+        <div class="bento-grid">
+          <article class="bento-card bento-wide reveal">
+            <div class="bento-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8" />
+                <path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+            </div>
+            <h3>Directory Scan</h3>
+            <p>
+              Iterative <code>os.scandir</code> traversal summarizes file counts, total size,
+              extension breakdown, and top-<em>N</em> largest files&mdash;without blowing stack limits.
+            </p>
+            <ul class="mini-chips">
+              <li><code>(st_dev, st_ino)</code> loop guard</li>
+              <li>Non-fatal warning log</li>
+              <li>Configurable ignore globs</li>
+            </ul>
+          </article>
+
+          <article class="bento-card bento-wide reveal">
+            <div class="bento-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <rect x="4" y="4" width="11" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8" />
+                <rect x="9" y="7" width="11" height="13" rx="2.5" stroke="currentColor" stroke-width="1.8" />
+              </svg>
+            </div>
+            <h3>3-Stage Duplicate Funnel</h3>
+            <p>
+              Only reads full files when byte size and head/tail fingerprints collide, then lets you
+              quarantine with <code>--move-to</code> or clean up with <code>--delete</code>.
+            </p>
+            <ul class="mini-chips">
+              <li><code>--keep oldest|newest|shortest</code></li>
+              <li>Collision-safe quarantine</li>
+              <li><code>--min-size</code> units</li>
+            </ul>
+          </article>
+
+          <article class="bento-card reveal">
+            <div class="bento-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M3 7C3 5.9 3.9 5 5 5H9.5L11.5 7.5H19C20.1 7.5 21 8.4 21 9.5V17C21 18.1 20.1 19 19 19H5C3.9 19 3 18.1 3 17V7Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <h3>Rule-Based Organize</h3>
+            <p>
+              Sort files by <code>type</code>, modification <code>date</code> (<code>YYYY/MM</code>),
+              <code>ext</code>, or <code>custom</code> TOML rules with automatic <code>name (1).ext</code>
+              collision protection.
+            </p>
+          </article>
+
+          <article class="bento-card reveal">
+            <div class="bento-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M9 14L4 9L9 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M4 9H14.5C17.8 9 20 11.2 20 14.5C20 17.8 17.8 20 14.5 20H11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+            </div>
+            <h3>Atomic Rollback</h3>
+            <p>
+              Every non-dry-run organize writes <code>.file-warden-undo.json</code> atomically, so
+              <code>--undo</code> restores files in reverse order, verifies root boundaries, and
+              prunes empty folders.
+            </p>
+          </article>
+
+          <article class="bento-card reveal">
+            <div class="bento-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M12 3L19 6V12C19 16.4 16 20 12 21.3C8 20 5 16.4 5 12V6L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                <path d="M9 12L11 14L15.5 9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <h3>Safety First, Always</h3>
+            <p>
+              Preview any change with <code>--dry-run</code>, confirm interactively (or pass
+              <code>--yes</code> in scripts), and rely on typed exit codes with zero raw tracebacks.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-Stage Pipeline -->
+    <section class="section" id="pipeline">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-eyebrow">Architecture</p>
+          <h2 class="section-title">Fast by elimination.</h2>
+          <p class="section-desc">
+            Instead of hashing every byte of every unique file, File-warden narrows candidates in
+            three progressive stages.
+          </p>
+        </div>
+
+        <div class="pipeline-grid">
+          <div class="pipeline-step reveal">
+            <span class="step-num">01</span>
+            <h3>Byte Size Grouping</h3>
+            <p>
+              Collects file metadata via <code>os.scandir</code>. Any file with a unique byte size
+              cannot have a duplicate and is discarded immediately with zero disk reads.
+            </p>
+            <div class="step-meta">I/O cost: Metadata only</div>
+          </div>
+
+          <div class="pipeline-arrow" aria-hidden="true">&rarr;</div>
+
+          <div class="pipeline-step reveal">
+            <span class="step-num">02</span>
+            <h3>Partial Head + Tail Hash</h3>
+            <p>
+              Hashes the 8-byte file size plus the first <code>4 KiB</code> and last
+              <code>4 KiB</code> of size-colliding files, eliminating near-matches in constant time.
+            </p>
+            <div class="step-meta">I/O cost: Up to 8 KiB / candidate</div>
+          </div>
+
+          <div class="pipeline-arrow" aria-hidden="true">&rarr;</div>
+
+          <div class="pipeline-step reveal">
+            <span class="step-num">03</span>
+            <h3>Full Streaming SHA-256</h3>
+            <p>
+              Streams only partial-hash matches in <code>64 KiB</code> chunks to confirm exact
+              content identity with bounded <code>O(1)</code> memory usage.
+            </p>
+            <div class="step-meta">Memory: Fixed 64 KiB buffer</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Command Showcase -->
+    <section class="section section-alt" id="commands">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-eyebrow">Interactive Preview</p>
+          <h2 class="section-title">See every command in action.</h2>
+          <p class="section-desc">
+            Real screenshots and outputs captured directly from the CLI&mdash;never mocked.
+          </p>
+        </div>
+
+        <div class="segmented-control" role="tablist" aria-label="Command examples">
+          <button type="button" class="segment is-active" role="tab" aria-selected="true" data-cmd="scan">
+            scan
+          </button>
+          <button type="button" class="segment" role="tab" aria-selected="false" data-cmd="dupes">
+            dupes
+          </button>
+          <button type="button" class="segment" role="tab" aria-selected="false" data-cmd="organize">
+            organize &amp; --undo
+          </button>
+          <button type="button" class="segment" role="tab" aria-selected="false" data-cmd="config">
+            config
+          </button>
+        </div>
+
+        <div class="showcase-panel reveal">
+          <div class="showcase-bar">
+            <div class="showcase-cmd-wrap">
+              <span class="prompt-glyph" aria-hidden="true">$</span>
+              <code id="showcase-cmd-text">file-warden scan ./downloads --top 5</code>
+            </div>
+            <button
+              type="button"
+              class="copy-btn"
+              data-copy-target="showcase-cmd-text"
+              aria-label="Copy selected command"
+            >
+              Copy
+            </button>
+          </div>
+
+          <div class="showcase-body">
+            <div class="showcase-copy">
+              <h3 id="showcase-title">Inspect directory stats and largest files</h3>
+              <p id="showcase-desc">
+                Reports total files, folders, disk usage, top extensions, and the largest files
+                while skipping ignored patterns and logging permission warnings safely.
+              </p>
+              <pre class="terminal-snippet"><code id="showcase-snippet">file-warden scan ./downloads --top 5
+file-warden scan . --top 20 --hidden
+file-warden scan /var/log --follow-symlinks</code></pre>
+            </div>
+            <div class="showcase-media" id="showcase-media">
+              <img
+                id="showcase-img"
+                src="assets/scan.png"
+                alt="Terminal output screenshot for file-warden scan"
+                loading="lazy"
+              />
+              <pre class="config-output" id="showcase-text-output" hidden><code>$ file-warden --config ./file-warden.toml config init
+Created configuration file: ./file-warden.toml
+
+$ file-warden --config ./file-warden.toml config show
+Config Source: ./file-warden.toml
+┌─────────────────────────┬───────────────────────────────────────────┐
+│ Section / Key           │ Value                                     │
+├─────────────────────────┼───────────────────────────────────────────┤
+│ scan.top_n              │ 10                                        │
+│ dupes.min_size          │ 1                                         │
+│ dupes.keep              │ 'oldest'                                  │
+│ organize.default_by     │ 'type'                                    │
+│ organize.custom_rules   │ []                                        │
+└─────────────────────────┴───────────────────────────────────────────┘</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- Command Reference Table -->
+        <div class="table-card reveal">
+          <div class="table-card-header">
+            <h3>Command Reference</h3>
+            <span>Global flags: <code>--verbose</code>, <code>--quiet</code>, <code>--config PATH</code>, <code>--version</code></span>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Command</th>
+                  <th>Purpose</th>
+                  <th>Key Options</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>file-warden scan &lt;path&gt;</code></td>
+                  <td>Directory totals, extension breakdown, top-<em>N</em> largest files</td>
+                  <td><code>--top</code>, <code>--hidden/--no-hidden</code>, <code>--follow-symlinks</code></td>
+                </tr>
+                <tr>
+                  <td><code>file-warden dupes &lt;path&gt;</code></td>
+                  <td>Detect &amp; remove duplicates via 3-stage hashing</td>
+                  <td><code>--min-size</code>, <code>--delete</code>, <code>--move-to</code>, <code>--keep</code>, <code>--dry-run</code>, <code>--yes</code></td>
+                </tr>
+                <tr>
+                  <td><code>file-warden organize &lt;path&gt;</code></td>
+                  <td>Sort files into folders or revert last run</td>
+                  <td><code>--by [type|date|ext|custom]</code>, <code>--recursive</code>, <code>--dry-run</code>, <code>--undo</code>, <code>--yes</code></td>
+                </tr>
+                <tr>
+                  <td><code>file-warden config init</code></td>
+                  <td>Create default commented TOML config file</td>
+                  <td><code>--force</code></td>
+                </tr>
+                <tr>
+                  <td><code>file-warden config show</code></td>
+                  <td>Print active resolved configuration</td>
+                  <td>Honors <code>--config</code> and <code>FILE_WARDEN_CONFIG</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Start & Config -->
+    <section class="section" id="quickstart">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-eyebrow">Quick Start</p>
+          <h2 class="section-title">Up and running in under 60 seconds.</h2>
+          <p class="section-desc">
+            Install globally with <code>pipx</code>, locally with <code>pip</code>, from source,
+            or run inside the multi-stage non-root Docker container.
+          </p>
+        </div>
+
+        <div class="install-card reveal">
+          <div class="segmented-control segmented-sm" role="tablist" aria-label="Installation methods">
+            <button type="button" class="segment is-active" role="tab" aria-selected="true" data-install="pipx">
+              pipx
+            </button>
+            <button type="button" class="segment" role="tab" aria-selected="false" data-install="pip">
+              pip
+            </button>
+            <button type="button" class="segment" role="tab" aria-selected="false" data-install="source">
+              From Source
+            </button>
+            <button type="button" class="segment" role="tab" aria-selected="false" data-install="docker">
+              Docker
+            </button>
+          </div>
+
+          <div class="code-box">
+            <pre><code id="install-code">pipx install git+https://github.com/vipin-dev3/File-warden.git
+file-warden --version
+file-warden scan ./downloads
+file-warden dupes ./downloads --move-to ./downloads/_dupes --dry-run
+file-warden organize ./downloads --by type --dry-run</code></pre>
+            <button
+              type="button"
+              class="copy-btn"
+              data-copy-target="install-code"
+              aria-label="Copy installation snippet"
+            >
+              Copy
+            </button>
+          </div>
+        </div>
+
+        <div class="config-split" id="config">
+          <div class="config-info reveal">
+            <p class="section-eyebrow">Configuration</p>
+            <h3>Validated TOML, zero surprises.</h3>
+            <p>
+              Without a config file, File-warden uses built-in defaults. Generate
+              <code>~/.config/file-warden/config.toml</code> with <code>file-warden config init</code>
+              or override its path via <code>FILE_WARDEN_CONFIG</code> or <code>--config</code>.
+            </p>
+            <ul class="check-list">
+              <li>Rejects unknown keys and invalid types at startup (exit code <code>4</code>)</li>
+              <li>Supports human size strings like <code>"10KB"</code> or <code>"5MiB"</code></li>
+              <li>Validates custom-rule destinations against path traversal</li>
+            </ul>
+          </div>
+
+          <div class="code-box reveal">
+            <pre><code id="toml-code">[scan]
+top_n = 10
+include_hidden = false
+follow_symlinks = false
+
+[dupes]
+min_size = 1        # bytes or "10KB" / "5MiB"
+keep = "oldest"     # oldest | newest | shortest
+
+[organize]
+default_by = "type" # type | date | ext | custom
+recursive = false
+
+[[organize.custom_rules]]
+name = "logs"
+destination = "Logs"
+extensions = [".log"]
+patterns = ["*.log.*"]</code></pre>
+            <button
+              type="button"
+              class="copy-btn"
+              data-copy-target="toml-code"
+              aria-label="Copy TOML configuration"
+            >
+              Copy
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Engineering & Tech Stack -->
+    <section class="section section-alt" id="stack">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-eyebrow">Engineering</p>
+          <h2 class="section-title">Clean Python, verified on three OSes.</h2>
+          <p class="section-desc">
+            Tested across Ubuntu, macOS, and Windows on Python 3.10&ndash;3.13 with strict typing,
+            linting, dependency auditing, and container smoke checks.
+          </p>
+        </div>
+
+        <div class="metrics-strip reveal">
+          <div class="metric-item">
+            <span class="metric-value">66</span>
+            <span class="metric-label">Unit &amp; CLI Tests</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-value">94%</span>
+            <span class="metric-label">Branch Coverage</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-value">3 OSes</span>
+            <span class="metric-label">Linux &middot; macOS &middot; Windows</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-value">Strict</span>
+            <span class="metric-label">mypy &middot; ruff &middot; pip-audit</span>
+          </div>
+        </div>
+
+        <div class="stack-grid reveal">
+          <div class="stack-pill">
+            <strong>Typer</strong>
+            <span>Type-driven CLI &amp; CliRunner tests</span>
+          </div>
+          <div class="stack-pill">
+            <strong>Rich</strong>
+            <span>Tables, panels &amp; progress UI</span>
+          </div>
+          <div class="stack-pill">
+            <strong>pathlib</strong>
+            <span>Cross-platform path handling</span>
+          </div>
+          <div class="stack-pill">
+            <strong>tomllib / tomli</strong>
+            <span>Zero-dep 3.11+ &amp; 3.10 TOML</span>
+          </div>
+          <div class="stack-pill">
+            <strong>pytest-cov</strong>
+            <span>Enforced &ge;85% branch coverage</span>
+          </div>
+          <div class="stack-pill">
+            <strong>ruff + mypy</strong>
+            <span>Fast lint &amp; strict static types</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>File-warden</strong>
+        <span>Built by Vipin B B &middot; Released under the MIT License.</span>
+      </div>
+      <nav class="footer-links" aria-label="Project links">
+        <a href="https://github.com/vipin-dev3/File-warden" target="_blank" rel="noopener noreferrer">Repository</a>
+        <a href="https://github.com/vipin-dev3/File-warden/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        <a href="https://github.com/vipin-dev3/File-warden/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">Contributing</a>
+        <a href="https://github.com/vipin-dev3/File-warden/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Security</a>
+        <a href="https://github.com/vipin-dev3/File-warden/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
